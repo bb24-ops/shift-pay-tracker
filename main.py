@@ -3,8 +3,8 @@ from datetime import datetime, timedelta
 start = datetime(2026, 12, 10, 16, 0)
 end = datetime(2026,12,11,0,0)
 
-start1 = datetime(2026, 12, 11, 23, 0)
-end1 = datetime(2026,12,12,0,0)
+start1 = datetime(2026, 12, 13, 16, 0)
+end1 = datetime(2026,12,14,0,0)
 
 
 def calculate_payments(start, end):
@@ -28,7 +28,9 @@ def calculate_payments(start, end):
     regular_pay = regular_hours * regular_rate
     night_pay = night_hours * night_rate
 
-    print(regular_pay + night_pay)
+    print(f"Regular hours: {regular_hours:g} h")
+    print(f"Night hours: {night_hours:g} h")
+    print(f"Total pay: {regular_pay + night_pay:.2f} RSD")
 
 
 
