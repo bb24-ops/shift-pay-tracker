@@ -1,14 +1,13 @@
 from datetime import datetime, timedelta
-def calculate_payments(start, end):
+def calculate_payments(shift):
+    start = shift.start
+    end = shift.end
     regular_rate = 371
     night_rate = 441
 
-    if end <= start:
-        print("Shift end must be after shift start.")
-        return
 
     night_start = start.replace(hour=22, minute=0, second=0, microsecond=0)
-    total_hours = (end - start).total_seconds() / 3600
+    total_hours = shift.duration_hours()
 
     night_hours = 0
     if end > night_start:
