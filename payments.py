@@ -19,8 +19,8 @@ def calculate_payments(shift):
     regular_pay = regular_hours * regular_rate
     night_pay = night_hours * night_rate
 
-    print(f"Regular hours: {regular_hours:g} h")
-    print(f"Night hours: {night_hours:g} h")
-    print(f"Total pay: {regular_pay + night_pay:.2f} RSD")
+    # print(f"Regular hours per shift: {regular_hours:g} h")
+    # print(f"Night hours per shift: {night_hours:g} h")
+    # print(f"Total pay per shift: {regular_pay + night_pay:.2f} RSD")
 
-    return regular_pay + night_pay
+    return regular_hours, night_hours, regular_pay + night_pay
