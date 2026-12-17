@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from employee import Employee
-from payments import calculate_payments
+from report import print_summary
 from shift import Shift
 
 def read_datetime(date):
@@ -21,7 +21,10 @@ def read_name(text):
 def read_employee():
     employee_name = read_name("Enter employee name: ")
     employee_surname = read_name("Enter employee surname: ")
-    employee = Employee(employee_name, employee_surname)
+    category = input("Student? (y/n, default n) ").strip().lower()
+    while category not in ("", "y", "n"):
+        category = input("Please enter y or n: ").strip().lower()
+    employee = Employee(employee_name, employee_surname, is_student=category == "y")
     while True:
         try:
             number_of_days = int(input("How many shifts would you like to enter? "))
@@ -55,19 +58,7 @@ def main():
         if answer == "n":
             break
     for employee in employees:
-        print(f"\nShifts for {employee.first_name} {employee.last_name}:")
-        total_regular_hours = 0
-        total_night_hours = 0
-        total_pay = 0
-        for shift in employee.shifts:
-            regular_hours, night_hours, shift_pay = calculate_payments(shift)
-            total_regular_hours += regular_hours
-            total_night_hours += night_hours
-            total_pay += shift_pay
-        print(f"\nSummary for {employee.first_name} {employee.last_name}:")
-        print(f"Total regular hours: {total_regular_hours:g} h")
-        print(f"Total night hours: {total_night_hours:g} h")
-        print(f"Total pay: {total_pay:.2f} RSD")
+        print_summary(employee)
 
 if __name__ == "__main__":
     main()

@@ -3,6 +3,7 @@ from openpyxl import load_workbook
 from datetime import datetime, time, timedelta
 from shift import Shift
 from employee import Employee
+from report import print_summary
 
 def read_schedule(path):
     workbook = load_workbook(path, read_only=True, data_only=True)
@@ -12,9 +13,13 @@ def read_schedule(path):
         dates = next(sheet.iter_rows(min_row=2, max_row=2, min_col=2, max_col=8, values_only=True))
 
         entries = []
+        is_student = False
 
         for name, *cells in sheet.iter_rows(min_row=4, max_col=8, values_only=True):
-            if not name or name.strip().upper() == "STUDENTI":
+            if not name:
+                continue
+            if name.strip().upper() == "STUDENTI":
+                is_student = True
                 continue
 
             for date,value in zip(dates, cells):
@@ -25,7 +30,7 @@ def read_schedule(path):
                 if not shift_code or shift_code.lower() == "off":
                     continue
 
-                entries.append((name.strip(), date.date(), shift_code))
+                entries.append((name.strip(), date.date(), shift_code, is_student))
 
         return entries
     finally:
@@ -42,21 +47,24 @@ def parse_shift(date, shift_code):
 
     return Shift(start, end)
 
-def load_employees(path):
+def load_employees(path, *other_paths):
     employees = {}
     notes = []
 
-    for name, date, shift_code in read_schedule(path):
-        if name not in employees:
+    entries = (entry for file in (path, *other_paths) for entry in read_schedule(file))
+    for name, date, shift_code, is_student in dict.fromkeys(entries):
+        key = (name, is_student)
+        if key not in employees:
             first_name, last_name = name.rsplit(maxsplit=1)
-            employees[name] = Employee(first_name, last_name)
+            employees[key] = Employee(first_name, last_name, is_student=is_student)
+        employee = employees[key]
 
         code = shift_code.lower()
         if code == "all":
-            notes.append(f"{name} | {date:%d.%m.%Y} | Annual leave")
+            employee.annual_leave_dates.add(date)
             continue
         if code == "slava":
-            notes.append(f"{name} | {date:%d.%m.%Y} | Slava: check pay")
+            employee.slava_dates.add(date)
             continue
 
         try:
@@ -65,19 +73,16 @@ def load_employees(path):
             notes.append(f"{name} | {date:%d.%m.%Y} | {shift_code}: {error}")
             continue
 
-        employees[name].add_shift(shift)
+        employee.add_shift(shift)
 
     return list(employees.values()), notes
 
 if __name__ == "__main__":
-    path = Path(__file__).with_name("shift-schedule-14-20-decembar-2026.xlsx")
+    import sys
 
-    employees, notes = load_employees(path)
+    default_path = Path(__file__).with_name("shift-schedule-14-20-decembar-2026.xlsx")
+    employees, notes = load_employees(*(sys.argv[1:] or [default_path]))
     for employee in employees:
-        print(
-            f"{employee.first_name} {employee.last_name}: {len(employee.shifts)} shifts"
-        )
+        print_summary(employee)
     for note in notes:
         print(note)
-
-
